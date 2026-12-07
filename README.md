@@ -1,19 +1,36 @@
 # Edge-API-Security-Policy-Engine
 
 Purpose of program:
+Java policy engine that evaluates trace-file requests using per-IP rate limiting,
+authentication, resource ownership checks, and request schema validation.
+
 There are two limitations that must be tackled within networking concerning its security:
 1) Link-layer CRCs are unable to detect intentional tampering.
 2) IP routers forward traffic without knowing whether an HTTP request is legitimate or abusive.
+   
 For this reason it is in our best interest to implement an API gateway / edge security proxy at the application perimeter in front of internal micro-services where every request must pass through the gateway’s policy engine before a back-end database or worker ever sees it. 
 
-Provided scaffolding:
-I was provided all trace parsing, configuration, and output formatting. Tests were also provided.
+Architecture:
+Main reads bucket configuration, token registrations, and requests from a trace
+file, then calls EdgePolicy.evaluate sequentially for each request. The policy
+checks rate limit, authentication/ownership, and schema in that order, returning
+immediately on failure. Main prints an ALLOW or DENY line per request and a
+final STATS summary. Token registrations and per-IP buckets are stored in memory;
+refills use request timestamps.
 
+Provided starter scaffold
+- Main.java: Trace parsing, Request and Decision data classes, policy setup,
+  sequential request evaluation, output formatting, and statistics counters.
+- EdgePolicy.java: Existing TokenInfo and TokenBucket classes, configuration
+  fields, maps, configureBucket, registerToken, and the four method stubs.
+- Makefile and test_tr/: Compilation, cleanup, and five runnable example traces.
+  
 What I did:
-I implemented the policy engine which parses every request through the following stages in order:
-1) Token bucket rate limiting.
-2) Broken Object Level Authorization (BOLA).
-3) Positive-allow list SCHEMA validation.
+- allowRateLimit: Creates full buckets for new IPs, refills existing buckets using nonnegative elapsed seconds up to capacity, and consumes one token when available. A token remains spent if a later check rejects the request.
+- checkAuthAndBola: Rejects missing or unregistered tokens. Requires a route whose first segment is users or orders and whose second segment is a nonempty owner ID. Access requires a matching user ID or the admin role. Additional path segments are permitted.
+- validateSchema: GET accepts only a null, empty, or - body. POST requires a path beginning with /orders/ and semicolon-separated key=value pairs with exactly the keys item and amount, each occurring once. item must match [A-Za-z0-9_-]{1,32}; amount must parse with Integer.parseInt and be in [1, 10000]. Other methods and malformed bodies are rejected.
+-evaluate: Combines these checks into a Main.Decision. Allowed decisions
+include the authenticated user's ID; denied decisions use -.
 
 Build and run:
 
