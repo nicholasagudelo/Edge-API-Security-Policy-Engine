@@ -28,8 +28,9 @@ Run all provided traces:
 make test
 ```
 Sample output for rate limiter:
->>$ make && java Main test_tr/ratelimit.trace
-. . .
+Test -> make && java Main test_tr/ratelimit.trace
+
+Output ->
 ALLOW req=0 ip=10.0.0.1 user=alice method=GET path=/users/alice/profile status=200
 ALLOW req=1 ip=10.0.0.1 user=alice method=GET path=/users/alice/profile status=200
 ALLOW req=2 ip=10.0.0.1 user=alice method=GET path=/users/alice/profile status=200
@@ -40,8 +41,9 @@ ALLOW req=6 ip=10.0.0.1 user=alice method=GET path=/users/alice/profile status=2
 STATS total=7 allowed=5 denied=2 rate_limited=2 auth_denied=0 schema_denied=0
 
 Sample output for BOLA:
->>$ java Main test_tr/bola.trace
-. . .
+Test -> java Main test_tr/bola.trace
+
+Output ->
 DENY req=0 ip=10.0.0.1 method=GET path=/users/alice/profile status=401 reason=UNAUTHENTICATED
 DENY req=1 ip=10.0.0.1 method=GET path=/users/alice/profile status=401 reason=UNAUTHENTICATED
 DENY req=2 ip=10.0.0.1 method=GET path=/users/bob/profile status=403 reason=BOLA_FORBIDDEN
@@ -52,8 +54,9 @@ ALLOW req=6 ip=10.0.0.1 user=alice method=GET path=/users/alice/profile status=2
 STATS total=7 allowed=2 denied=5 rate_limited=0 auth_denied=5 schema_denied=0
 
 Sample output for SCHEMA:
->>$ java Main test_tr/schema.trace
-. . .
+test -> java Main test_tr/schema.trace
+
+Output ->
 ALLOW req=0 ip=10.0.0.1 user=alice method=POST path=/orders/alice status=200
 DENY req=1 ip=10.0.0.1 method=POST path=/orders/alice status=400 reason=SCHEMA_INVALID
 DENY req=2 ip=10.0.0.1 method=POST path=/orders/alice status=400 reason=SCHEMA_INVALID
