@@ -62,7 +62,7 @@ public class EdgePolicy {
 		bucket.tokens + elapsed_time_s * refillPerSec);
 
 	//Step 5: Update stored timestamp
-	bucket.lastMs = nowMs;
+	bucket.lastMs = Math.max(bucket.lastMs, nowMs);
 
 	//Step 5: Check if there's at least one token available
 	if (bucket.tokens >= 1) {
@@ -109,7 +109,7 @@ public class EdgePolicy {
     public boolean validateSchema(String method, String path, String body) {
 	//Step 0: Check parameters
 	boolean method_exists 	= method != null;
-	boolean body_exists 	= !body.isEmpty() && body != null;
+	boolean body_exists = body != null && !body.isEmpty();
 	boolean path_exists	= path != null;
 
 	if (!method_exists) return false;
